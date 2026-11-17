@@ -35,6 +35,7 @@ flowchart LR
     GSC["Search Console and URL Inspection"] --> COL
     GA4["GA4 Data API"] --> COL
     AFF["Affiliate GraphQL API, signed"] --> COL
+    SALES["Sales platform API, OAuth client credentials"] --> COL
     EXP -->|"scp"| COL
     COL -->|"commit snapshot"| SNAP
     SRC["Source channels the brand follows"] --> MON
@@ -51,6 +52,7 @@ The community client monitors source channels the brand follows and sorts each m
 - **Release directories with an atomic symlink swap.** The script swaps the symlink, restarts the service and polls for HTTP 200 for up to 40 seconds, then rolls back on failure. Static chunks from older builds stay served for 30 days, so open tabs keep working.
 - **Scheduling on the server, CI as fallback.** The hourly CI job, kept as a backup, fired every four to nine hours in practice. A systemd timer checks every five minutes. A post publishes only if a published page links to it, because orphan pages were not getting indexed. New URLs go to IndexNow once live.
 - **Same-age cohorts.** The collector counts each article's weeks from its publish date and groups articles by publish week, read at four and eight weeks. Forecasts are percentiles of the site's own history, empty without a sample.
+- **Sales attributed to the link that sold them.** Checkout links carry a source tag. The collector reads the sales platform's history and commission endpoints with OAuth client credentials and cursor pagination, uses the producer's net value after platform fees, drops refunds and cancellations, and buckets each sale by the local business day instead of UTC. Product sales and affiliate networks then appear side by side for the same period.
 - **One owner per Telegram session.** An OS lockfile blocks a second client instance after concurrent processes locked the session database. Scheduled posting uses the Bot API for the same reason.
 
 ## How it stays up
@@ -83,7 +85,7 @@ Code changes: the domain, server paths and a few IDs are constants, and the clas
 |---|---|
 | Site | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4, MDX |
 | Server | Ubuntu 24.04, nginx, systemd (services, timers, path units, slices), Let's Encrypt, Bash |
-| Analytics collector | Python, Search Console and URL Inspection APIs, GA4 Data API, Shopee Affiliate GraphQL |
+| Analytics collector | Python, Search Console and URL Inspection APIs, GA4 Data API, Shopee Affiliate GraphQL, sales platform REST API (OAuth) |
 | Community automation | Python, Pyrofork (Telegram MTProto), Telegram Bot API, SQLite in WAL mode |
 | Indexing | IndexNow |
 | Tests | node:test with tsx, Python unittest and script tests |
