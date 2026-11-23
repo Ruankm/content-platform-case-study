@@ -62,7 +62,7 @@ The community client monitors source channels the brand follows and sorts each m
 - A failed build leaves the live site untouched, and that commit is skipped.
 - The client hashes normalized text, author and attachment name, and deduplicates actionable types within 24 hours. Every outcome is stored, including rate-limited messages and failures with their reason. Archives containing executables are rejected.
 - Affiliate API calls send the exact signed bytes, since re-serializing the body breaks the SHA-256 signature.
-- 63 test files hold more than 1,000 test cases (static count), covering HMAC session signing, the open-redirect guard and cohort math. An agent hook runs a content guard after every AI-assisted article edit.
+- 63 test files hold more than 1,000 test cases (static count), covering HMAC session signing, the open-redirect guard and cohort math. A content guard runs after every article edit.
 
 ## Adapting it to another business
 
@@ -89,6 +89,6 @@ Code changes: the domain, server paths and a few IDs are constants, and the clas
 | Community automation | Python, Pyrofork (Telegram MTProto), Telegram Bot API, SQLite in WAL mode |
 | Indexing | IndexNow |
 | Tests | node:test with tsx, Python unittest and script tests |
-| Development | Solo developer, AI-assisted with Claude Code and its hooks |
+| Development | Solo project |
 
 Source code is private. Happy to walk through it in a call.
