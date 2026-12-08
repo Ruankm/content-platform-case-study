@@ -53,6 +53,7 @@ The community client monitors source channels the brand follows and sorts each m
 - **Scheduling on the server, CI as fallback.** The hourly CI job, kept as a backup, fired every four to nine hours in practice. A systemd timer checks every five minutes. A post publishes only if a published page links to it, because orphan pages were not getting indexed. New URLs go to IndexNow once live.
 - **Same-age cohorts.** The collector counts each article's weeks from its publish date and groups articles by publish week, read at four and eight weeks. Forecasts are percentiles of the site's own history, empty without a sample.
 - **Sales attributed to the link that sold them.** Checkout links carry a source tag. The collector reads the sales platform's history and commission endpoints with OAuth client credentials and cursor pagination, uses the producer's net value after platform fees, drops refunds and cancellations, and buckets each sale by the local business day instead of UTC. Product sales and affiliate networks then appear side by side for the same period.
+- **Experiments with written decision rules.** Each site experiment is a record with a start date, scheduled reading dates, the pages involved and the rule that decides it. A scheduled agent picks the readings that are due, measures only the numbers the rule names, writes a dated verdict and, in its own worktree, ships only small reversible changes: removing or swapping a block, an internal link, or a 301 redirect that retires a post. Anything larger becomes a task for a person.
 - **One owner per Telegram session.** An OS lockfile blocks a second client instance after concurrent processes locked the session database. Scheduled posting uses the Bot API for the same reason.
 
 ## How it stays up
@@ -62,7 +63,7 @@ The community client monitors source channels the brand follows and sorts each m
 - A failed build leaves the live site untouched, and that commit is skipped.
 - The client hashes normalized text, author and attachment name, and deduplicates actionable types within 24 hours. Every outcome is stored, including rate-limited messages and failures with their reason. Archives containing executables are rejected.
 - Affiliate API calls send the exact signed bytes, since re-serializing the body breaks the SHA-256 signature.
-- 63 test files hold more than 1,000 test cases (static count), covering HMAC session signing, the open-redirect guard and cohort math. A content guard runs after every article edit.
+- 63 test files hold more than 1,000 test cases (static count), covering HMAC session signing, the open-redirect guard and cohort math. A content guard runs after every article edit. It reads the 301 table from the site config, so a link to a redirected article is a warning, not an error, and a post can be retired without editing every page that links to it.
 
 ## Adapting it to another business
 
